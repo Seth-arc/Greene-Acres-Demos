@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREEN ACRES</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.0.45/dist/lenis.min.js"></script>
+    <script src="https://unpkg.com/splitting/dist/splitting.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Space+Mono:ital,wght@0,400;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --acid: #CCFF00;
+            --dark: #050505;
+            --off-white: #F0F0F0;
+            --grid-color: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--off-white);
+            font-family: 'Space Mono', monospace;
+            overflow-x: hidden;
+            cursor: none;
+            margin: 0;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .font-display {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: -0.05em;
+        }
+
+        .outline-text {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
+            color: transparent;
+            transition: 0.3s;
+        }
+
+        .hover-fill:hover .outline-text {
+            color: var(--acid);
+            -webkit-text-stroke: 0px;
+        }
+
+        /* --- FX LAYERS --- */
+        #noise-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.06;
+            mix-blend-mode: overlay;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            position: fixed;
+            z-index: 51;
+            pointer-events: none;
+            animation: scan 6s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes scan {
+            0% {
+                top: -10%;
+            }
+
+            100% {
+                top: 110%;
+            }
+        }
+
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* --- CURSOR SYSTEM --- */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            pointer-events: none;
+            mix-blend-mode: difference;
+        }
+
+        .c-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--acid);
+            border-radius: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+
+        .c-ring {
+            width: 60px;
+            height: 60px;
+            border: 1px solid var(--acid);
+            border-radius: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s cubic-bezier(0.19, 1, 0.22, 1), height 0.3s cubic-bezier(0.19, 1, 0.22, 1), background-color 0.3s;
+            opacity: 0.5;
+        }
+
+        /* Cursor States */
+        body.active .c-ring {
+            width: 100px;
+            height: 100px;
+            background: rgba(204, 255, 0, 0.1);
+            border-width: 2px;
+        }
+
+        body.inspecting .c-ring {
+            width: 40px;
+            height: 40px;
+            background: var(--acid);
+            mix-blend-mode: normal;
+            border: none;
+        }
+
+        /* --- BIOS LOADER --- */
+        #bios-loader {
+            position: fixed;
+            inset: 0;
+            background: var(--dark);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem;
+        }
+
+        .bios-text {
+            font-size: 10px;
+            color: var(--acid);
+            margin-bottom: 4px;
+            opacity: 0;
+        }
+
+        /* --- MERCH HOVER PREVIEW --- */
+        .hover-reveal {
+            position: fixed;
+            width: 300px;
+            height: 400px;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 60;
+            transform: translate(-50%, -50%) scale(0.8);
+            transition: opacity 0.3s, transform 0.3s;
+            mix-blend-mode: normal;
+        }
+
+        .hover-reveal.is-visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .hover-reveal-inner {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+            background: #111;
+            border: 1px solid var(--acid);
+        }
+
+        .hover-reveal-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+        }
+
+        /* --- UTILS --- */
+        .img-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .img-wrapper img {
+            transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+            will-change: transform;
+        }
+
+        /* Frequency Bars (Inventory) */
+        .freq-bar {
+            width: 2px;
+            background: #222;
+            height: 100%;
+            display: inline-block;
+            margin-right: 1px;
+            vertical-align: bottom;
+            position: relative;
+        }
+
+        .freq-bar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: var(--h);
+            background: var(--acid);
+            transition: height 0.5s;
+        }
+
+        /* Scramble Text Container */
+        .char {
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body class="selection:bg-[#CCFF00] selection:text-black">
+
+    <!-- Back to Explorer Hub Button -->
+    <a href="../index.html"
+        class="fixed bottom-8 right-8 z-[9999] px-4 py-2 border border-white/20 text-white mix-blend-difference font-mono text-[10px] uppercase tracking-widest hover:bg-white hover:text-black hover:mix-blend-normal transition-all duration-300">
+        ← BACK TO EXPLORER
+    </a>
+
+    <div class="scanline"></div>
+    <canvas id="noise-canvas"></canvas>
+
+    <div id="cursor">
+        <div class="c-dot"></div>
+        <div class="c-ring"></div>
+    </div>
+
+    <svg style="position: absolute; width: 0; height: 0;">
+        <defs>
+            <filter id="heat-haze">
+                <feTurbulence id="turb-hero" type="fractalNoise" baseFrequency="0.01 0.001" numOctaves="2"
+                    result="warp" />
+                <feDisplacementMap id="disp-hero" xChannelSelector="R" yChannelSelector="G" scale="0" in="SourceGraphic"
+                    in2="warp" />
+            </filter>
+            <filter id="distort">
+                <feTurbulence type="fractalNoise" baseFrequency="0.01 0.005" numOctaves="2" result="warp" />
+                <feDisplacementMap xChannelSelector="R" yChannelSelector="G" scale="40" in="SourceGraphic" in2="warp" />
+            </filter>
+            <filter id="psychedelicHero">
+                <feColorMatrix in="SourceGraphic" type="matrix" values="0.9 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                    result="red" />
+                <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1.6 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                    result="green" />
+                <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0.9 0 0  0 0 0 1 0"
+                    result="blue" />
+                <feOffset in="red" dx="-5" dy="0" result="redOff" id="redOff" />
+                <feOffset in="green" dx="0" dy="0" result="greenOff" id="greenOff" />
+                <feOffset in="blue" dx="5" dy="0" result="blueOff" id="blueOff" />
+                <feBlend in="redOff" in2="greenOff" mode="screen" result="rg" />
+                <feBlend in="rg" in2="blueOff" mode="screen" />
+            </filter>
+        </defs>
+    </svg>
+
+    <div id="bios-loader">
+        <div class="w-full max-w-md mb-8 font-mono text-xs text-[#666]">
+            <div class="bios-line">Welcome</div>
+            <div class="bios-line">to</div>
+            <div class="bios-line">the home <span class="text-[#CCFF00]"></span></div>
+            <div class="bios-line">of</div>
+            <div class="bios-line">Greene <span class="text-[#CCFF00]"></span></div>
+            <div class="bios-line">Acres</div>
+        </div>
+        <div class="w-full h-[1px] bg-white/10 relative overflow-hidden">
+            <div id="load-bar" class="absolute top-0 left-0 h-full bg-[#CCFF00] w-0"></div>
+        </div>
+    </div>
+
+    <div class="hover-reveal" id="merch-preview">
+        <div class="hover-reveal-inner">
+            <img src="" class="hover-reveal-img" id="merch-img">
+            <div class="absolute top-2 left-2 font-mono text-[9px] text-black bg-[#CCFF00] px-1">PREVIEW_MODE</div>
+            <div class="absolute bottom-2 right-2 font-mono text-[9px] text-[#CCFF00] animate-pulse">Scanning...</div>
+        </div>
+    </div>
+
+    <nav
+        class="fixed top-0 w-full p-6 md:p-10 z-50 mix-blend-difference text-white flex justify-between items-start pointer-events-none">
+        <div class="pointer-events-auto">
+            <div class="flex items-center gap-2 mt-2">
+                <span class="font-mono text-[9px] opacity-100">EST 2026 // Williamsburg, VA</span>
+            </div>
+        </div>
+
+        <div class="hidden md:flex gap-[2px] items-end h-8 mx-auto absolute left-1/2 -translate-x-1/2 opacity-50">
+            <div class="w-1 bg-[#CCFF00] nav-freq-bar" style="height: 20%"></div>
+            <div class="w-1 bg-[#CCFF00] nav-freq-bar" style="height: 50%"></div>
+            <div class="w-1 bg-[#CCFF00] nav-freq-bar" style="height: 80%"></div>
+            <div class="w-1 bg-[#CCFF00] nav-freq-bar" style="height: 40%"></div>
+            <div class="w-1 bg-[#CCFF00] nav-freq-bar" style="height: 90%"></div>
+            <div class="w-1 bg-[#CCFF00] nav-freq-bar" style="height: 30%"></div>
+        </div>
+    </nav>
+
+    <main>
+
+        <section class="h-screen w-full relative overflow-hidden flex items-center justify-center">
+
+            <div class="absolute inset-0 z-0">
+                <img src="../assets/img/trees.png"
+                    onerror="this.src='https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?q=80&w=2670'"
+                    class="w-full h-full object-cover scale-110" id="hero-img"
+                    style="filter: url(#psychedelicHero) contrast(1.0) brightness(1.0);" alt="Green Acres Canopy">
+
+                <div
+                    class="absolute inset-0 bg-gradient-to-b from-[#2A0F35]/40 via-transparent to-[#050505] mix-blend-overlay">
+                </div>
+                <div class="absolute inset-0 bg-black/30"></div>
+            </div>
+
+            <div class="relative z-10 flex justify-center items-center w-full px-4">
+                <img src="../assets/img/GA_logo.svg"
+                    class="w-2/3 md:w-1/3 object-contain mix-blend-overlay opacity-90 reveal-text"
+                    alt="Green Acres Logo">
+            </div>
+
+            <div
+                class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 mix-blend-difference z-20">
+                <span class="font-mono text-[9px] uppercase tracking-widest">Scroll to Enter</span>
+                <div class="w-[1px] h-12 bg-white/20 overflow-hidden">
+                    <div class="w-full h-1/2 bg-[#CCFF00] animate-[scan_1.5s_linear_infinite]"></div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="process" class="py-32 bg-[#050505] relative z-20 overflow-hidden">
+            <div class="w-full border-y border-white/10 py-8 whitespace-nowrap overflow-hidden">
+                <div class="marquee-track flex gap-8">
+                    <span class="font-display text-6xl md:text-9xl text-transparent outline-text opacity-30">ORGANIC
+                        // </span>
+                    <span class="font-display text-6xl md:text-9xl text-[#CCFF00]">SUSTAINABLE // </span>
+                    <span class="font-display text-6xl md:text-9xl text-transparent outline-text opacity-30">ORGANIC
+                        // </span>
+                    <span class="font-display text-6xl md:text-9xl text-[#CCFF00]">DIGITAL GENETICS // </span>
+                </div>
+            </div>
+
+            <div class="container mx-auto px-6 md:px-20 mt-32 grid grid-cols-1 md:grid-cols-12 gap-16">
+                <div class="md:col-span-5 relative">
+                    <div class="img-wrapper aspect-[3/4] group">
+                        <div
+                            class="absolute inset-0 bg-[#CCFF00] mix-blend-multiply z-10 opacity-0 group-hover:opacity-50 transition-opacity duration-500 pointer-events-none">
+                        </div>
+                        <img src="../assets/img/loud.jpg"
+                            class="w-full h-full object-cover filter grayscale contrast-125">
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 border border-[#CCFF00] bg-black p-4 z-20">
+                        <div class="font-mono text-[9px] text-[#CCFF00]">FIG 01.</div>
+                        <div class="font-display text-xl">MACRO</div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 flex flex-col justify-center">
+                    <p class="font-mono text-[#CCFF00] text-xs mb-6">[ THE PHILOSOPHY ]</p>
+                    <h2 class="font-display text-3xl md:text-5xl leading-tight mb-8">
+                        WE FEED THE PLANTS <br>
+                        <span
+                            class="text-transparent outline-text hover:text-white transition-colors duration-500">SHOEGAZE
+                            & STATIC.</span>
+                    </h2>
+                    <p class="font-mono text-sm leading-loose text-gray-400 max-w-md border-l border-[#CCFF00] pl-6">
+                        The image above captures our dusk cycle. The purple hue isn't a filter—it's the result of
+                        high-stress UV exposure combined with ambient 432Hz drone frequencies. This creates a terpene
+                        profile that doesn't just taste like gas; it tastes like distortion.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="strains"
+            class="h-screen bg-[#080808] relative z-20 overflow-hidden flex flex-col justify-center py-20">
+            <div class="container mx-auto px-6 md:px-20 mb-8 md:mb-12 flex items-end justify-between">
+                <div>
+                    <div class="font-mono text-[10px] text-[#CCFF00] mb-2">[ CATALOG SCAN ]</div>
+                    <h2 class="font-display text-4xl md:text-6xl">THE LINEUP</h2>
+                </div>
+                <div class="font-mono text-xs text-right hidden md:block">
+                    <div class="w-4 h-4 bg-[#CCFF00] inline-block mr-2 animate-pulse rounded-full"></div>
+                    LIVE INVENTORY
+                </div>
+            </div>
+
+            <div class="strain-track-wrapper w-full overflow-hidden pl-6 md:pl-20">
+                <div class="strain-track flex gap-8 md:gap-16 w-fit">
+
+                    <!-- Card 01 -->
+                    <div
+                        class="strain-card w-[85vw] md:w-[45vw] flex-shrink-0 group relative border border-white/10 bg-[#111] hover:border-[#CCFF00] transition-colors duration-500">
+                        <div class="aspect-video overflow-hidden relative"> <!-- Image Container -->
+                            <img src="../assets/img/electric_haze.png"
+                                class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
+                            <div
+                                class="absolute top-4 left-4 font-mono text-[10px] bg-black/50 backdrop-blur px-2 text-[#CCFF00]">
+                                01 // SATIVA</div>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3
+                                    class="font-display text-3xl md:text-5xl group-hover:text-[#CCFF00] transition-colors">
+                                    ELECTRIC HAZE</h3>
+                                <div class="font-mono text-xs border border-white/20 px-2 py-1 rounded-full">24% THC
+                                </div>
+                            </div>
+                            <p class="font-mono text-xs md:text-sm text-gray-500 max-w-sm">
+                                High-voltage euphoria grown under strobe lights. Notes of lemon zest, pine, and ozone.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card 02 -->
+                    <div
+                        class="strain-card w-[85vw] md:w-[45vw] flex-shrink-0 group relative border border-white/10 bg-[#111] hover:border-[#CCFF00] transition-colors duration-500">
+                        <div class="aspect-video overflow-hidden relative">
+                            <img src="../assets/img/slowdive_kush.png"
+                                class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
+                            <div
+                                class="absolute top-4 left-4 font-mono text-[10px] bg-black/50 backdrop-blur px-2 text-[#CCFF00]">
+                                02 // INDICA</div>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3
+                                    class="font-display text-3xl md:text-5xl group-hover:text-[#CCFF00] transition-colors">
+                                    SLOWDIVE</h3>
+                                <div class="font-mono text-xs border border-white/20 px-2 py-1 rounded-full">28% THC
+                                </div>
+                            </div>
+                            <p class="font-mono text-xs md:text-sm text-gray-500 max-w-sm">
+                                Deep sedation cultivated in total darkness. Heavy body load with flavors of grape and
+                                gasoline.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card 03 -->
+                    <div
+                        class="strain-card w-[85vw] md:w-[45vw] flex-shrink-0 group relative border border-white/10 bg-[#111] hover:border-[#CCFF00] transition-colors duration-500">
+                        <div class="aspect-video overflow-hidden relative">
+                            <img src="../assets/img/fuzz_pedal.png"
+                                class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
+                            <div
+                                class="absolute top-4 left-4 font-mono text-[10px] bg-black/50 backdrop-blur px-2 text-[#CCFF00]">
+                                03 // HYBRID</div>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3
+                                    class="font-display text-3xl md:text-5xl group-hover:text-[#CCFF00] transition-colors">
+                                    FUZZ PEDAL</h3>
+                                <div class="font-mono text-xs border border-white/20 px-2 py-1 rounded-full">22% THC
+                                </div>
+                            </div>
+                            <p class="font-mono text-xs md:text-sm text-gray-500 max-w-sm">
+                                Perfectly balanced signal. Sweet dessert profile with a chem-trail finish.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Spacer -->
+                    <div
+                        class="w-[10vw] flex-shrink-0 flex items-center justify-center font-mono text-[#CCFF00] text-lg opacity-20">
+                        /// END OF LINE
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <section id="equipment" class="py-20 relative z-10 bg-[#050505]">
+            <div class="grid-bg"></div>
+
+            <div class="container mx-auto px-6 md:px-20 relative z-20">
+
+                <div class="flex justify-between items-end mb-12 border-b border-white/10 pb-4">
+                    <div>
+                        <div class="font-mono text-[10px] text-[#CCFF00] mb-2">[ INVENTORY LIST ]</div>
+                        <h3 class="font-display text-4xl md:text-5xl">HARDWARE</h3>
+                    </div>
+                    <div class="text-right hidden md:block">
+                        <div class="font-mono text-[10px] text-gray-500">SHIPMENTS DEPART:</div>
+                        <div class="font-mono text-sm">MONDAYS // 0900 EST</div>
+                    </div>
+                </div>
+
+                <div
+                    class="grid grid-cols-12 gap-4 font-mono text-[10px] text-gray-500 uppercase tracking-widest mb-6 px-4">
+                    <div class="col-span-1">ID</div>
+                    <div class="col-span-5 md:col-span-4">Item Name</div>
+                    <div class="col-span-2 hidden md:block">Specs</div>
+                    <div class="col-span-2 hidden md:block">Stock Level</div>
+                    <div class="col-span-4 md:col-span-3 text-right">Action</div>
+                </div>
+
+                <div class="merch-item group relative grid grid-cols-12 gap-4 items-center border-t border-white/10 py-8 px-4 hover:bg-white/5 transition-colors cursor-pointer"
+                    data-img="../assets/img/merch_tee.png"
+                    data-fallback="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=600">
+
+                    <div class="col-span-1 font-mono text-xs text-[#CCFF00]">001</div>
+                    <div class="col-span-5 md:col-span-4">
+                        <h4 class="font-display text-xl md:text-3xl group-hover:text-[#CCFF00] transition-colors">
+                            OSCILLATOR TEE</h4>
+                        <div class="font-mono text-[9px] text-gray-400 mt-1">HEAVYWEIGHT COTTON // BOX FIT</div>
+                    </div>
+                    <div class="col-span-2 hidden md:block font-mono text-[10px] text-gray-400">
+                        <div>GSM: 400</div>
+                        <div>MADE: USA</div>
+                    </div>
+                    <div class="col-span-2 hidden md:block">
+                        <div class="h-4 flex items-end gap-[1px]">
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 80%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 60%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 90%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 40%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 70%"></div>
+                        </div>
+                        <div class="font-mono text-[9px] text-[#CCFF00] mt-1">IN STOCK</div>
+                    </div>
+                    <div class="col-span-4 md:col-span-3 text-right">
+                        <button
+                            class="magnetic border border-white/20 hover:border-[#CCFF00] hover:bg-[#CCFF00] hover:text-black px-6 py-3 font-mono text-xs transition-all uppercase group-hover:scale-105"
+                            data-strength="30">
+                            <span class="scramble-text" data-text="ACQUIRE [$45]">ACQUIRE [$45]</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="merch-item group relative grid grid-cols-12 gap-4 items-center border-t border-white/10 py-8 px-4 hover:bg-white/5 transition-colors cursor-pointer"
+                    data-img="../assets/img/merch_hoodie.png"
+                    data-fallback="https://images.unsplash.com/photo-1556906781-9a412961d289?q=80&w=600">
+
+                    <div class="col-span-1 font-mono text-xs text-[#CCFF00]">002</div>
+                    <div class="col-span-5 md:col-span-4">
+                        <h4 class="font-display text-xl md:text-3xl group-hover:text-[#CCFF00] transition-colors">SIGNAL
+                            HOODIE</h4>
+                        <div class="font-mono text-[9px] text-gray-400 mt-1">NOISE CANCELLING HOOD // BLACK</div>
+                    </div>
+                    <div class="col-span-2 hidden md:block font-mono text-[10px] text-gray-400">
+                        <div>GSM: 650</div>
+                        <div>MAT: FLEECE</div>
+                    </div>
+                    <div class="col-span-2 hidden md:block">
+                        <div class="h-4 flex items-end gap-[1px]">
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 30%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 20%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 40%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 10%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 20%"></div>
+                        </div>
+                        <div class="font-mono text-[9px] text-red-500 mt-1">LOW STOCK</div>
+                    </div>
+                    <div class="col-span-4 md:col-span-3 text-right">
+                        <button
+                            class="magnetic border border-white/20 hover:border-[#CCFF00] hover:bg-[#CCFF00] hover:text-black px-6 py-3 font-mono text-xs transition-all uppercase group-hover:scale-105"
+                            data-strength="30">
+                            <span class="scramble-text" data-text="ACQUIRE [$85]">ACQUIRE [$85]</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="merch-item group relative grid grid-cols-12 gap-4 items-center border-t border-white/10 py-8 px-4 hover:bg-white/5 transition-colors cursor-pointer"
+                    data-img="../assets/img/merch_tote.png"
+                    data-fallback="https://images.unsplash.com/photo-1597484662317-9bd7bdda2907?q=80&w=600">
+
+                    <div class="col-span-1 font-mono text-xs text-[#CCFF00]">003</div>
+                    <div class="col-span-5 md:col-span-4">
+                        <h4 class="font-display text-xl md:text-3xl group-hover:text-[#CCFF00] transition-colors">FIELD
+                            TOTE</h4>
+                        <div class="font-mono text-[9px] text-gray-400 mt-1">BALLISTIC NYLON // REINFORCED</div>
+                    </div>
+                    <div class="col-span-2 hidden md:block font-mono text-[10px] text-gray-400">
+                        <div>L: 20L</div>
+                        <div>MAT: NYLON</div>
+                    </div>
+                    <div class="col-span-2 hidden md:block">
+                        <div class="h-4 flex items-end gap-[1px]">
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 90%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 90%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 90%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 90%"></div>
+                            <div class="freq-bar w-1 bg-[#333]" style="--h: 90%"></div>
+                        </div>
+                        <div class="font-mono text-[9px] text-[#CCFF00] mt-1">IN STOCK</div>
+                    </div>
+                    <div class="col-span-4 md:col-span-3 text-right">
+                        <button
+                            class="magnetic border border-white/20 hover:border-[#CCFF00] hover:bg-[#CCFF00] hover:text-black px-6 py-3 font-mono text-xs transition-all uppercase group-hover:scale-105"
+                            data-strength="30">
+                            <span class="scramble-text" data-text="ACQUIRE [$35]">ACQUIRE [$35]</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border-t border-white/10 pt-4 flex justify-between font-mono text-[10px] text-gray-500">
+                    <div>TOTAL SKUS: 003</div>
+                    <div>END OF LISTING</div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <footer
+            class="h-screen bg-[#CCFF00] text-black relative z-20 flex flex-col justify-between p-6 md:p-10 overflow-hidden">
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none opacity-10">
+                <span class="font-display text-[30vw] font-bold tracking-tighter leading-none">ACRES</span>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-black/20 pb-8 relative z-10">
+                <div>
+                    <h4 class="font-bold mb-4 font-display">NAVIGATION</h4>
+                    <ul class="font-mono text-xs space-y-2">
+                        <li><a href="#" class="hover:underline">HOME</a></li>
+                        <li><a href="#" class="hover:underline">LAB</a></li>
+                        <li><a href="#" class="hover:underline">SHOP</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 font-display">SOCIAL</h4>
+                    <ul class="font-mono text-xs space-y-2">
+                        <li><a href="#" class="hover:underline">INSTAGRAM</a></li>
+                        <li><a href="#" class="hover:underline">TWITTER</a></li>
+                        <li><a href="#" class="hover:underline">BANDCAMP</a></li>
+                    </ul>
+                </div>
+                <div class="col-span-2 text-right">
+                    <p class="font-mono text-xs max-w-xs ml-auto">
+                        WARNING: This product contains extreme levels of fidelity. Consumption may result in temporary
+                        loss of ego.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-end relative z-10">
+                <div class="font-display text-4xl md:text-8xl font-bold tracking-tighter">
+                    GREEN<br>ACRES<span class="text-sm align-top">®</span>
+                </div>
+                <div class="text-right font-mono text-[10px]">
+                    DESIGNED FOR FUN<br>
+                    WILLIAMSBURG, VA<br>
+                    EST 2026
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- 1. SETUP & UTILS ---
+        gsap.registerPlugin(ScrollTrigger);
+        Splitting(); // Split text into chars for animations
+
+        // Smooth Scroll (Lenis)
+        const lenis = new Lenis({
+            duration: 1.5,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true
+        });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+
+        // --- 2. LOADER SEQUENCE ---
+        const tlLoader = gsap.timeline();
+        const lines = document.querySelectorAll('.bios-line');
+
+        // Step 1: Text type-in effect
+        lines.forEach((line, i) => {
+            gsap.to(line, { opacity: 1, duration: 0.1, delay: i * 0.3 });
+        });
+
+        // Step 2: Bar Load
+        gsap.to('#load-bar', {
+            width: '100%', duration: 2, ease: "power2.inOut"
+        });
+
+        // Step 3: Exit & Reveal Hero
+        tlLoader.to('#bios-loader', {
+            yPercent: -100,
+            duration: 1.2,
+            ease: "expo.inOut",
+            delay: 2.5
+        })
+            .from(".reveal-text", {
+                y: 50, opacity: 0, duration: 1.5, ease: "power3.out"
+            }, "-=0.5");
+
+
+        // --- 3. PHYSICS ENGINE (Cursor, Magnetic, Distortion) ---
+        const cursor = document.getElementById('cursor');
+        const cDot = document.querySelector('.c-dot');
+        const cRing = document.querySelector('.c-ring');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            // Instant Dot
+            gsap.to(cDot, { x: mouseX, y: mouseY, duration: 0 });
+
+            // Hover Preview Image Follow
+            gsap.to('#merch-preview', { x: mouseX, y: mouseY, duration: 0.5, ease: "power2.out" });
+
+            // Interactive Psychedelic Hero (RGB Split)
+            const centerX = window.innerWidth / 2;
+            const distX = (mouseX - centerX) / centerX; // -1 to 1 range
+
+            // Horizontal: Mouse Interaction (Red/Blue separate horizontally) - REDUCED INTENSITY
+            gsap.to("filter#psychedelicHero #redOff", {
+                attr: { dx: distX * -15 },
+                duration: 1,
+                ease: "power2.out"
+            });
+            gsap.to("filter#psychedelicHero #blueOff", {
+                attr: { dx: distX * 15 },
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+
+        // Loop: Vertical "Breathing" Drift (Always active, subtle)
+        const tlHero = gsap.timeline({ repeat: -1, yoyo: true });
+        tlHero.to("filter#psychedelicHero #redOff", {
+            attr: { dy: 2 }, duration: 4, ease: "sine.inOut"
+        }, 0);
+        tlHero.to("filter#psychedelicHero #blueOff", {
+            attr: { dy: -2 }, duration: 5, ease: "sine.inOut"
+        }, 0);
+        tlHero.to("filter#psychedelicHero #blueOff", {
+            attr: { dy: -2 }, duration: 5, ease: "sine.inOut"
+        }, 0);
+        // Green stays stable for clarity
+
+
+        // Laggy Ring Loop
+        function loopCursor() {
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            gsap.set(cRing, { x: ringX, y: ringY });
+            requestAnimationFrame(loopCursor);
+        }
+        loopCursor();
+
+        // Magnetic Buttons
+        document.querySelectorAll('.magnetic').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const strength = btn.getAttribute('data-strength') || 30;
+                const x = ((e.clientX - rect.left) / rect.width - 0.5) * strength;
+                const y = ((e.clientY - rect.top) / rect.height - 0.5) * strength;
+                gsap.to(btn, { x: x, y: y, duration: 0.3 });
+                document.body.classList.add('active'); // Expand Ring
+            });
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.3 });
+                document.body.classList.remove('active');
+            });
+        });
+
+
+        // --- 4. NOISE GENERATOR ---
+        const noiseCanvas = document.getElementById('noise-canvas');
+        const ctx = noiseCanvas.getContext('2d');
+        function resizeNoise() {
+            noiseCanvas.width = window.innerWidth;
+            noiseCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeNoise);
+        resizeNoise();
+
+        function noiseLoop() {
+            const w = noiseCanvas.width, h = noiseCanvas.height;
+            const idata = ctx.createImageData(w, h);
+            const buffer32 = new Uint32Array(idata.data.buffer);
+            const len = buffer32.length;
+            for (let i = 0; i < len; i++) if (Math.random() < 0.1) buffer32[i] = 0xffffffff;
+            ctx.putImageData(idata, 0, 0);
+            requestAnimationFrame(noiseLoop);
+        }
+        noiseLoop();
+
+
+        // --- 5. MERCH INTERACTIONS (Granular) ---
+        const merchItems = document.querySelectorAll('.merch-item');
+        const previewEl = document.getElementById('merch-preview');
+        const previewImg = document.getElementById('merch-img');
+
+        merchItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                const src = item.getAttribute('data-img');
+                const fallback = item.getAttribute('data-fallback');
+                previewImg.src = src;
+                previewImg.onerror = () => { previewImg.src = fallback; };
+
+                previewEl.classList.add('is-visible');
+                document.body.classList.add('active');
+            });
+
+            item.addEventListener('mouseleave', () => {
+                previewEl.classList.remove('is-visible');
+                document.body.classList.remove('active');
+            });
+        });
+
+        // Scramble Text
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        document.querySelectorAll('.scramble-text').forEach(text => {
+            const original = text.getAttribute('data-text');
+            let interval;
+            text.parentElement.addEventListener('mouseenter', () => {
+                let iter = 0;
+                clearInterval(interval);
+                interval = setInterval(() => {
+                    text.innerText = original.split("").map((letter, index) => {
+                        if (index < iter) return original[index];
+                        return chars[Math.floor(Math.random() * chars.length)];
+                    }).join("");
+                    if (iter >= original.length) clearInterval(interval);
+                    iter += 1 / 2;
+                }, 30);
+            });
+            text.parentElement.addEventListener('mouseleave', () => {
+                clearInterval(interval);
+                text.innerText = original;
+            });
+        });
+
+
+        // --- 6. SCROLL ANIMATIONS ---
+
+        // Marquee
+        gsap.to(".marquee-track", {
+            xPercent: -50, ease: "none",
+            scrollTrigger: { trigger: ".marquee-track", start: "top bottom", end: "bottom top", scrub: 1 }
+        });
+
+        // Parallax Cards (Old Vertical - Removed) 
+
+        // Horizontal Scroll for Strains
+        const track = document.querySelector('.strain-track');
+        // Calculate scroll amount: Width of track - viewport width
+        // We use a function to recalculate on resize is handled by ScrollTrigger automatically usually, but let's be safe
+
+        ScrollTrigger.create({
+            trigger: "#strains",
+            start: "top top",
+            end: "+=300%", // Scroll distance (3x screen height)
+            pin: true,
+            scrub: 1,
+            // markers: true,
+            onUpdate: self => {
+                // Optional: Audio freakout or glitch on scroll?
+            },
+            animation: gsap.to(track, {
+                x: () => -(track.scrollWidth - window.innerWidth + 100), // Scroll to end + padding
+                ease: "none"
+            })
+        });
+
+        // Nav Frequency Viz (Fake Audio Reactivity)
+        ScrollTrigger.create({
+            onUpdate: (self) => {
+                const vel = Math.abs(self.getVelocity());
+                const bars = document.querySelectorAll('.nav-freq-bar');
+                bars.forEach(bar => {
+                    const h = Math.min(100, Math.random() * vel * 0.5 + 20);
+                    gsap.to(bar, { height: h + "%", duration: 0.1 });
+                });
+            }
+        });
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,771 @@
+/* ============================================
+   GREENE ACRES - REFINED DESIGN SYSTEM
+   ============================================ */
+
+   :root {
+    --color-cream: #faf9f4;
+    --color-sage: #87a896;
+    --color-forest: #2d4a35;
+    --color-earth: #6b5d4f;
+    --color-gold: #d4a24a;
+    --color-light-gold: #e8c88e;
+    
+    --font-display: 'Georgia', 'Times New Roman', serif;
+    --font-body: 'Helvetica Neue', Arial, sans-serif;
+    
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--color-cream);
+    color: var(--color-forest);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+
+.nav-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2.5rem 5%;
+    background-color: transparent;
+    transition: all 0.6s var(--ease-smooth);
+}
+
+.nav-bar.scrolled {
+    background-color: rgba(250, 249, 244, 0.95);
+    padding: 1.5rem 5%;
+    box-shadow: 0 1px 0 rgba(45, 74, 53, 0.08);
+}
+
+.logo-text {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--color-forest);
+}
+
+.nav-links {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+}
+
+.nav-links a {
+    color: var(--color-forest);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: var(--color-gold);
+    transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: var(--color-gold);
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+.nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.nav-toggle span {
+    width: 24px;
+    height: 2px;
+    background-color: var(--color-forest);
+    transition: all 0.3s ease;
+}
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+
+.hero {
+    min-height: 100vh;
+    padding: 8rem 5% 4rem;
+    position: relative;
+    background-color: var(--color-cream);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url('../img/landscape.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    opacity: 0.2;
+    z-index: 0;
+}
+
+.hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 6rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: center;
+}
+
+.hero-titles {
+    margin-bottom: 4rem;
+}
+
+.hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 10vw, 8rem);
+    font-weight: 400;
+    line-height: 0.95;
+    margin-bottom: 2rem;
+}
+
+.title-greene,
+.title-acres {
+    display: block;
+    letter-spacing: 0.02em;
+}
+
+.title-acres {
+    margin-left: 2rem;
+}
+
+.hero-tagline {
+    font-size: 1.125rem;
+    color: var(--color-earth);
+    line-height: 1.6;
+    max-width: 400px;
+    font-weight: 400;
+}
+
+.hero-sunrise-art {
+    width: 100%;
+    max-width: 400px;
+}
+
+.sunrise-illustration {
+    width: 100%;
+    height: auto;
+}
+
+.cannabis-plant-art {
+    width: 100%;
+    max-width: 300px;
+}
+
+.plant-illustration {
+    width: 100%;
+    height: auto;
+}
+
+.scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--color-forest);
+    opacity: 0.4;
+    transition: opacity 0.3s ease;
+}
+
+.scroll-hint:hover {
+    opacity: 1;
+}
+
+.scroll-text {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.scroll-arrow {
+    color: var(--color-gold);
+}
+
+/* ============================================
+   STORY SECTION
+   ============================================ */
+
+.story-section {
+    padding: 10rem 5%;
+    background-color: var(--color-cream);
+}
+
+.section-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.story-layout {
+    display: grid;
+    grid-template-columns: auto 1fr 0.8fr;
+    gap: 4rem;
+    align-items: start;
+}
+
+.story-number,
+.section-number {
+    font-size: 0.875rem;
+    color: var(--color-gold);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 2rem;
+    color: var(--color-forest);
+}
+
+.story-text {
+    margin-bottom: 4rem;
+}
+
+.story-text p {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--color-earth);
+    margin-bottom: 1.5rem;
+}
+
+.values-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.value-item {
+    border-left: 1px solid var(--color-sage);
+    padding-left: 2rem;
+    transition: border-color 0.3s ease;
+}
+
+.value-item:hover {
+    border-left-color: var(--color-gold);
+}
+
+.value-item h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+    color: var(--color-forest);
+}
+
+.value-item p {
+    font-size: 0.9375rem;
+    color: var(--color-earth);
+    line-height: 1.6;
+}
+
+.story-visual {
+    position: sticky;
+    top: 8rem;
+}
+
+.landscape-art {
+    width: 100%;
+    height: auto;
+}
+
+/* ============================================
+   PRODUCTS SECTION
+   ============================================ */
+
+.products-section {
+    padding: 10rem 5%;
+    background-color: #f5f4f0;
+}
+
+.products-header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4rem;
+    margin-bottom: 6rem;
+    align-items: start;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+}
+
+.product-card {
+    background-color: var(--color-cream);
+    padding: 3rem 2rem;
+    border: 1px solid rgba(45, 74, 53, 0.08);
+    transition: all 0.4s var(--ease-smooth);
+    cursor: pointer;
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(45, 74, 53, 0.08);
+}
+
+.product-visual {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 2rem;
+}
+
+.product-icon {
+    width: 100%;
+    height: 100%;
+}
+
+.product-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+    color: var(--color-forest);
+}
+
+.product-type {
+    font-size: 0.8125rem;
+    color: var(--color-gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.product-description {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-earth);
+    margin-bottom: 1.5rem;
+}
+
+.product-meta {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.product-meta span {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--color-sage);
+    color: var(--color-forest);
+    letter-spacing: 0.05em;
+}
+
+/* ============================================
+   FARM SECTION
+   ============================================ */
+
+.farm-section {
+    padding: 10rem 5%;
+    background-color: var(--color-cream);
+}
+
+.farm-header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4rem;
+    margin-bottom: 6rem;
+    align-items: start;
+}
+
+.farm-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem;
+    margin-bottom: 6rem;
+}
+
+.farm-card {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    transition: transform 0.3s ease;
+}
+
+.farm-card:hover {
+    transform: translateY(-4px);
+}
+
+.farm-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    color: var(--color-gold);
+}
+
+.farm-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--color-forest);
+}
+
+.farm-card p {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-earth);
+}
+
+.farm-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+    padding-top: 4rem;
+    border-top: 1px solid rgba(45, 74, 53, 0.1);
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 400;
+    color: var(--color-gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--color-earth);
+    letter-spacing: 0.05em;
+}
+
+/* ============================================
+   CONTACT SECTION
+   ============================================ */
+
+.contact-section {
+    padding: 10rem 5%;
+    background-color: #f5f4f0;
+}
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+}
+
+.contact-left {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4rem;
+    align-items: start;
+}
+
+.contact-intro {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--color-earth);
+    margin-bottom: 3rem;
+}
+
+.contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.detail h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+    color: var(--color-forest);
+}
+
+.detail p {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-earth);
+}
+
+.contact-form {
+    background-color: var(--color-cream);
+    padding: 3rem;
+    border: 1px solid rgba(45, 74, 53, 0.08);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 1rem 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(45, 74, 53, 0.15);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--color-forest);
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-bottom-color: var(--color-gold);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 1.25rem;
+    background-color: var(--color-forest);
+    color: var(--color-cream);
+    border: none;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.submit-btn:hover {
+    background-color: var(--color-gold);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+.footer {
+    padding: 4rem 5% 2rem;
+    background-color: var(--color-cream);
+    border-top: 1px solid rgba(45, 74, 53, 0.1);
+}
+
+.footer-content {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(45, 74, 53, 0.08);
+}
+
+.footer-brand {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--color-forest);
+}
+
+.footer-links {
+    display: flex;
+    gap: 2rem;
+}
+
+.footer-links a {
+    font-size: 0.875rem;
+    color: var(--color-earth);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: var(--color-gold);
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    color: var(--color-earth);
+    opacity: 0.6;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+    .hero-layout {
+        grid-template-columns: 1fr;
+        gap: 4rem;
+    }
+    
+    .cannabis-plant-art {
+        max-width: 200px;
+        margin: 0 auto;
+    }
+    
+    .story-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .story-visual {
+        position: static;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .farm-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .contact-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .contact-left {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        height: 100vh;
+        width: 70%;
+        background-color: var(--color-cream);
+        flex-direction: column;
+        padding: 5rem 2rem;
+        gap: 2rem;
+        transition: right 0.4s ease;
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .nav-links.active {
+        right: 0;
+    }
+    
+    .nav-toggle {
+        display: flex;
+    }
+    
+    .nav-toggle.active span:nth-child(1) {
+        transform: rotate(45deg) translate(5px, 5px);
+    }
+    
+    .nav-toggle.active span:nth-child(2) {
+        opacity: 0;
+    }
+    
+    .nav-toggle.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(7px, -6px);
+    }
+    
+    .hero {
+        padding: 6rem 5% 3rem;
+    }
+    
+    .hero::before {
+        background-attachment: scroll;
+    }
+    
+    .title-acres {
+        margin-left: 1rem;
+    }
+    
+    .products-header,
+    .farm-header {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .farm-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .farm-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .footer-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2rem;
+    }
+    
+    .footer-bottom {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREENE ACRES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg: #030303;
+            --haze: #E2E2D5;
+            --accent: #24402C;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--haze);
+            font-family: 'Space Mono', monospace;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* --- THE SHADER OVERLAY --- */
+        #webgl-engine {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.35;
+            filter: contrast(1.2) blur(1px);
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            pointer-events: none;
+            opacity: 0.18;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .massive-header {
+            font-family: 'Archivo Black', sans-serif;
+            text-transform: uppercase;
+            line-height: 0.7;
+            letter-spacing: -0.1em;
+            font-size: clamp(6rem, 25vw, 40rem);
+        }
+
+        .label-mono {
+            font-size: 9px;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            opacity: 0.4;
+        }
+
+        /* --- UI: THE TUNER --- */
+        #tuner-line {
+            position: fixed;
+            width: 1px;
+            height: 100vh;
+            background: rgba(226, 226, 213, 0.15);
+            z-index: 3000;
+            pointer-events: none;
+            top: 0;
+        }
+
+        #tuner-reticle {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 0.5px solid var(--haze);
+            top: 50%;
+            left: -30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        /* --- STACKED INVENTORY --- */
+        .strain-card {
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            display: flex;
+            align-items: center;
+            background: var(--haze);
+            color: var(--bg);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .img-container {
+            clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+        }
+
+        /* Overdrive Blur */
+        .gain-distortion {
+            filter: blur(15px) saturate(0);
+            transition: filter 0.4s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Back to Explorer Hub Button -->
+    <a href="../index.html"
+        class="fixed bottom-8 right-8 z-[9999] px-4 py-2 border border-white/20 text-white mix-blend-difference font-mono text-[10px] uppercase tracking-widest hover:bg-white hover:text-black hover:mix-blend-normal transition-all duration-300">
+        ← BACK TO EXPLORER
+    </a>
+
+    <div class="grain"></div>
+    <div id="tuner-line">
+        <div id="tuner-reticle"><span class="text-[7px] font-bold">SCAN</span></div>
+    </div>
+    <canvas id="webgl-engine"></canvas>
+
+    <nav class="fixed top-0 w-full p-12 flex justify-between items-start z-[2500] mix-blend-difference">
+        <div class="flex flex-col">
+            <span class="text-2xl font-black tracking-tighter uppercase">Green Acres</span>
+            <span class="label-mono">Williamsburg // VA</span>
+        </div>
+        <div class="hidden md:flex gap-12 label-mono font-bold">
+            <a href="#philosophy" class="hover:opacity-50">Protocol</a>
+            <a href="#strains" class="hover:opacity-50">Inventory</a>
+            <a href="#merch" class="hover:opacity-50">Supplies</a>
+        </div>
+    </nav>
+
+    <main id="signal-path">
+        <section class="h-screen flex items-center justify-center relative overflow-hidden">
+            <div class="text-center z-10 w-full">
+                <h1 class="massive-header" id="title-top">Greene</h1>
+                <h1 class="massive-header italic text-transparent -mt-[5vw] ml-[10vw]"
+                    style="-webkit-text-stroke: 1px var(--haze);" id="title-bot">Acres</h1>
+            </div>
+            <div class="absolute bottom-20 right-12 label-mono text-right">
+                Signal Level: Optimal<br>Frequency: 432Hz
+            </div>
+        </section>
+
+        <section id="philosophy" class="py-60 px-12 md:px-24">
+            <div class="grid grid-cols-12 gap-12 max-w-7xl mx-auto w-full">
+                <div class="col-span-12 md:col-span-7 relative z-20">
+                    <div class="label-mono mb-12">01 / The Signal Chain</div>
+                    <h2 class="massive-header !text-[10vw]">We Grow <br> <span class="text-[#24402C]">Loud.</span></h2>
+                    <p class="text-3xl font-light leading-tight mt-12 opacity-70">
+                        In Williamsburg, plant biorhythms modulate 24/7 ambient drone music. We record the environment
+                        into the organic flower through bio-feedback loops.
+                    </p>
+                </div>
+                <div class="col-span-12 md:col-span-5 mt-12 md:mt-48 relative z-10">
+                    <div class="img-container aspect-[3/4] bg-stone-900 shadow-2xl">
+                        <img src="../assets/img/loud.jpg" class="w-full h-full object-cover grayscale opacity-50">
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="process" class="py-40 px-12 md:px-24">
+            <div class="max-w-7xl mx-auto w-full">
+                <div class="label-mono mb-16 opacity-50">02 / Production Protocol</div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-px bg-white/10 border border-white/10">
+                    <div class="p-10 bg-[#030303] hover:bg-white hover:text-black transition-all group duration-500">
+                        <span class="label-mono !opacity-100 mb-8 block group-hover:text-black text-white/40">Phase
+                            [01]</span>
+                        <h4 class="massive-header !text-4xl mb-4 text-[#24402C]">Input</h4>
+                        <p
+                            class="font-mono text-sm opacity-60 leading-relaxed group-hover:text-black group-hover:opacity-100">
+                            Seeds are popped under controlled sonic resonance to stimulate early vigor.</p>
+                    </div>
+                    <div class="p-10 bg-[#030303] hover:bg-white hover:text-black transition-all group duration-500">
+                        <span class="label-mono !opacity-100 mb-8 block group-hover:text-black text-white/40">Phase
+                            [02]</span>
+                        <h4 class="massive-header !text-4xl mb-4 text-[#24402C]">Gain</h4>
+                        <p
+                            class="font-mono text-sm opacity-60 leading-relaxed group-hover:text-black group-hover:opacity-100">
+                            High-intensity full-spectrum lighting mimics the peak daylight of a Virginia summer.</p>
+                    </div>
+                    <div class="p-10 bg-[#030303] hover:bg-white hover:text-black transition-all group duration-500">
+                        <span class="label-mono !opacity-100 mb-8 block group-hover:text-black text-white/40">Phase
+                            [03]</span>
+                        <h4 class="massive-header !text-4xl mb-4 text-[#24402C] truncate">Modulate</h4>
+                        <p
+                            class="font-mono text-sm opacity-60 leading-relaxed group-hover:text-black group-hover:opacity-100">
+                            The flip. Environmental stress is introduced to maximize trichome density.</p>
+                    </div>
+                    <div class="p-10 bg-[#030303] hover:bg-white hover:text-black transition-all group duration-500">
+                        <span class="label-mono !opacity-100 mb-8 block group-hover:text-black text-white/40">Phase
+                            [04]</span>
+                        <h4 class="massive-header !text-4xl mb-4 text-[#24402C]">Master</h4>
+                        <p
+                            class="font-mono text-sm opacity-60 leading-relaxed group-hover:text-black group-hover:opacity-100">
+                            A 30-day cold-dark cure allows the terpene profile to reach its full fidelity.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="strains" class="relative">
+            <div class="strain-card px-12 md:px-24">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-20 items-center w-full max-w-7xl mx-auto">
+                    <div>
+                        <span class="label-mono !opacity-100">Disc 01 // Sativa</span>
+                        <h3 class="massive-header !text-8xl my-8">Electric Haze</h3>
+                        <p class="text-xl opacity-60">24% THC // High Fidelity</p>
+                    </div>
+                    <div class="img-container aspect-video shadow-2xl">
+                        <img src="../assets/img/electric_haze.png" class="w-full h-full object-cover grayscale">
+                    </div>
+                </div>
+            </div>
+            <div class="strain-card px-12 md:px-24">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-20 items-center w-full max-w-7xl mx-auto">
+                    <div>
+                        <span class="label-mono !opacity-100">Disc 02 // Indica</span>
+                        <h3 class="massive-header !text-8xl my-8">Slowdive Kush</h3>
+                        <p class="text-xl opacity-60">28% THC // Ambient Cured</p>
+                    </div>
+                    <div class="img-container aspect-video shadow-2xl">
+                        <img src="../assets/img/slowdive_kush.png" class="w-full h-full object-cover grayscale">
+                    </div>
+                </div>
+            </div>
+            <div class="strain-card px-12 md:px-24">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-20 items-center w-full max-w-7xl mx-auto">
+                    <div>
+                        <span class="label-mono !opacity-100">Disc 03 // Hybrid</span>
+                        <h3 class="massive-header !text-8xl my-8">Fuzz Pedal</h3>
+                        <p class="text-xl opacity-60">22% THC // Analog Overdrive</p>
+                    </div>
+                    <div class="img-container aspect-video shadow-2xl">
+                        <img src="../assets/img/fuzz_pedal.png" class="w-full h-full object-cover grayscale">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="merch" class="py-60 px-12 md:px-24">
+            <div class="flex flex-col md:flex-row gap-24 max-w-7xl mx-auto w-full">
+                <div class="md:w-1/3">
+                    <h2 class="massive-header !text-8xl">The<br>Gear</h2>
+                    <p class="text-xl italic mt-8 opacity-40">Wear the wall of sound.</p>
+                </div>
+                <div class="md:w-2/3 grid grid-cols-2 gap-1 bg-white/5 border border-white/5">
+                    <div class="p-12 bg-black group hover:bg-white hover:text-black transition-all">
+                        <img src="../assets/img/merch_tee.png"
+                            class="w-full grayscale mb-8 group-hover:grayscale-0 transition-all">
+                        <div class="flex justify-between label-mono !opacity-100 font-bold"><span>Classic
+                                Tee</span><span>$32</span></div>
+                    </div>
+                    <div class="p-12 bg-black group hover:bg-white hover:text-black transition-all mt-20">
+                        <img src="../assets/img/merch_hoodie.png"
+                            class="w-full grayscale mb-8 group-hover:grayscale-0 transition-all">
+                        <div class="flex justify-between label-mono !opacity-100 font-bold">
+                            <span>Hoodie</span><span>$68</span>
+                        </div>
+                    </div>
+                    <div class="p-12 bg-black group hover:bg-white hover:text-black transition-all -mt-20">
+                        <img src="../assets/img/merch_hat.png"
+                            class="w-full grayscale mb-8 group-hover:grayscale-0 transition-all">
+                        <div class="flex justify-between label-mono !opacity-100 font-bold">
+                            <span>Cap</span><span>$28</span>
+                        </div>
+                    </div>
+                    <div class="p-12 bg-black group hover:bg-white hover:text-black transition-all">
+                        <img src="../assets/img/merch_tote.png"
+                            class="w-full grayscale mb-8 group-hover:grayscale-0 transition-all">
+                        <div class="flex justify-between label-mono !opacity-100 font-bold">
+                            <span>Tote</span><span>$24</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-60 flex flex-col items-center border-t border-white/5">
+            <h2 class="massive-header opacity-10 mb-8">Feedback</h2>
+            <img src="../assets/img/GREENE ACRES 1.svg" alt="Greene Acres" class="w-64 md:w-96 mb-12 opacity-40">
+            <div class="max-w-md w-full border-b border-haze/20 py-8 flex mt-8">
+                <input type="text" placeholder="STAY_TUNED@"
+                    class="bg-transparent w-full label-mono outline-none !opacity-100">
+                <button class="label-mono !opacity-100 font-black">Submit</button>
+            </div>
+            <div class="mt-40 label-mono">GA_CULTIVATION ® 2026 //</div>
+        </footer>
+    </main>
+
+    <script>
+        const lenis = new Lenis({ lerp: 0.1 });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Tuner Cursor
+        window.addEventListener('mousemove', (e) => {
+            gsap.to('#tuner-line', { x: e.clientX, duration: 0.1 });
+            gsap.to('#tuner-reticle', { y: e.clientY - (window.innerHeight / 2), duration: 0.2 });
+        });
+
+        // Gain Distortion Effect
+        lenis.on('scroll', ({ velocity }) => {
+            if (Math.abs(velocity) > 25) {
+                document.getElementById('signal-path').classList.add('gain-distortion');
+            } else {
+                document.getElementById('signal-path').classList.remove('gain-distortion');
+            }
+        });
+
+        // Parallax Title
+        gsap.to('#title-top', { x: -300, scrollTrigger: { trigger: 'body', start: 'top top', end: '40% top', scrub: true } });
+        gsap.to('#title-bot', { x: 300, scrollTrigger: { trigger: 'body', start: 'top top', end: '40% top', scrub: true } });
+
+        // Image Reveal Logic using GSAP ScrollTrigger
+        gsap.utils.toArray('.img-container').forEach(el => {
+            gsap.to(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 80%",
+                },
+                clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
+                duration: 1.2,
+                ease: "power3.out"
+            });
+        });
+
+        // Background Liquid Pulse
+        const canvas = document.getElementById('webgl-engine');
+        const ctx = canvas.getContext('2d');
+        let w, h, t = 0;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        function draw() {
+            t += 0.005; ctx.fillStyle = '#030303'; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.arc(w / 2 + Math.sin(t + i) * 120, h / 2 + Math.cos(t * 0.5 + i) * 120, 350, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(140, 20%, 15%, 0.12)`; ctx.fill();
+            }
+            requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize', resize); resize(); draw();
+    </script>
+</body>
+
+</html>

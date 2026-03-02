@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREEN ACRES | THE SONIC HARVEST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,900&family=Inter:wght@900&display=swap');
+
+        :root {
+            --bg: #0B0C0B;
+            --forest: #162619;
+            --haze: #E2E2D5;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--haze);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- THE ATMOSPHERE --- */
+        .grain-texture {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.08;
+            background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+            filter: brightness(0.5) contrast(1.2);
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            background: radial-gradient(circle, transparent 20%, rgba(0, 0, 0, 0.8) 100%);
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .serif-italic {
+            font-family: 'Bodoni Moda', serif;
+            font-style: italic;
+            letter-spacing: -0.02em;
+        }
+
+        .massive-header {
+            font-size: clamp(5rem, 15vw, 20rem);
+            line-height: 0.75;
+            letter-spacing: -0.08em;
+            filter: blur(2px);
+            transition: filter 0.8s ease;
+        }
+
+        .massive-header:hover {
+            filter: blur(0);
+        }
+
+        /* --- LAYOUT BLOCKS --- */
+        .glass-panel {
+            background: rgba(22, 38, 25, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 226, 213, 0.1);
+        }
+
+        .image-parallax-wrap {
+            overflow: hidden;
+            position: relative;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Back to Explorer Hub Button -->
+    <a href="../index.html"
+        class="fixed bottom-8 right-8 z-[9999] px-4 py-2 border border-white/20 text-white mix-blend-difference font-mono text-[10px] uppercase tracking-widest hover:bg-white hover:text-black hover:mix-blend-normal transition-all duration-300">
+        ← BACK TO EXPLORER
+    </a>
+
+    <div class="grain-texture"></div>
+    <div class="vignette"></div>
+
+
+
+    <main>
+        <section id="hero" class="relative h-[120vh] flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="../assets/img/trees.png" alt="Botanical"
+                    class="w-full h-full object-cover opacity-30 scale-125" id="hero-bg">
+            </div>
+            <div class="relative z-10 text-center flex flex-col items-center">
+                <h1 class="massive-header font-black uppercase" id="hero-text-1">Greene</h1>
+                <h1 class="massive-header font-black uppercase ml-20" id="hero-text-2">Acres</h1>
+                <div class="mt-12 flex justify-center gap-4 items-center">
+                    <span class="h-[1px] w-20 bg-haze opacity-30"></span>
+                    <span class="serif-italic text-2xl"></span>
+                    <span class="h-[1px] w-20 bg-haze opacity-30"></span>
+                </div>
+            </div>
+        </section>
+
+        <section id="philosophy" class="py-40 px-6 md:px-24">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+                <div class="md:col-span-5">
+                    <div class="image-parallax-wrap aspect-[3/4]">
+                        <img src="../assets/img/loud.jpg" alt="Grow"
+                            class="w-full h-full object-cover grayscale brightness-50 hover:brightness-100 transition-all duration-1000">
+                    </div>
+                </div>
+                <div class="md:col-span-7 flex flex-col justify-center">
+                    <h2 class="serif-italic text-6xl md:text-8xl mb-12">The Frequency of Growth</h2>
+                    <p class="text-2xl md:text-4xl font-light leading-tight mb-8">
+                        Our cultivation floor operates as a live feedback loop. Plant biorhythms modulate ambient drone
+                        music, creating a 24/7 harmonic environment.
+                    </p>
+                    <div class="flex flex-wrap gap-4 mt-8">
+                        <span class="glass-panel px-6 py-2 text-[10px] uppercase tracking-widest">432Hz Sine
+                            Waves</span>
+                        <span class="glass-panel px-6 py-2 text-[10px] uppercase tracking-widest">Organic Inputs</span>
+                        <span class="glass-panel px-6 py-2 text-[10px] uppercase tracking-widest">Small Batch</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-40 bg-[#0F110F] border-y border-white/5">
+            <div class="px-6 md:px-24 mb-24">
+                <span class="serif-italic text-xl block mb-4">Signal Chain</span>
+                <h3 class="text-5xl md:text-7xl font-black uppercase tracking-tighter">Production Protocol</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-px bg-white/5">
+                <div class="bg-[#0F110F] p-12 hover:bg-forest transition-colors duration-500">
+                    <span class="font-mono text-xs opacity-30 mb-8 block">01 / INPUT</span>
+                    <h4 class="text-2xl font-bold mb-4 italic">Germination</h4>
+                    <p class="text-sm opacity-60 leading-relaxed">Seeds are popped under controlled sonic resonance to
+                        stimulate early vigor.</p>
+                </div>
+                <div class="bg-[#0F110F] p-12 hover:bg-forest transition-colors duration-500">
+                    <span class="font-mono text-xs opacity-30 mb-8 block">02 / GAIN</span>
+                    <h4 class="text-2xl font-bold mb-4 italic">Vegetation</h4>
+                    <p class="text-sm opacity-60 leading-relaxed">High-intensity full-spectrum lighting mimics the peak
+                        daylight of a Virginia summer.</p>
+                </div>
+                <div class="bg-[#0F110F] p-12 hover:bg-forest transition-colors duration-500">
+                    <span class="font-mono text-xs opacity-30 mb-8 block">03 / MODULATION</span>
+                    <h4 class="text-2xl font-bold mb-4 italic">Flowering</h4>
+                    <p class="text-sm opacity-60 leading-relaxed">The flip. Environmental stress is introduced to
+                        maximize trichome density.</p>
+                </div>
+                <div class="bg-[#0F110F] p-12 hover:bg-forest transition-colors duration-500">
+                    <span class="font-mono text-xs opacity-30 mb-8 block">04 / MASTERING</span>
+                    <h4 class="text-2xl font-bold mb-4 italic">Curing</h4>
+                    <p class="text-sm opacity-60 leading-relaxed">A 30-day cold-dark cure allows the terpene profile to
+                        reach its full fidelity.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="strains" class="py-40">
+            <div class="px-6 md:px-24 mb-24 flex justify-between items-end">
+                <h2 class="text-7xl md:text-[10vw] font-black uppercase tracking-tighter">The Strains</h2>
+                <p class="serif-italic text-xl max-w-xs text-right opacity-60">Small runs. High fidelity. Small-batch
+                    discography.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-6 md:px-24">
+                <div class="group">
+                    <div
+                        class="image-parallax-wrap aspect-[4/5] mb-8 grayscale group-hover:grayscale-0 transition-all duration-700">
+                        <img src="../assets/img/electric_haze.png" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex justify-between items-baseline border-b border-haze/10 pb-4">
+                        <h4 class="text-2xl font-bold uppercase tracking-tighter">Electric Haze</h4>
+                        <span class="font-mono text-[10px]">THC 24%</span>
+                    </div>
+                </div>
+                <div class="group">
+                    <div
+                        class="image-parallax-wrap aspect-[4/5] mb-8 grayscale group-hover:grayscale-0 transition-all duration-700">
+                        <img src="../assets/img/slowdive_kush.png" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex justify-between items-baseline border-b border-haze/10 pb-4">
+                        <h4 class="text-2xl font-bold uppercase tracking-tighter">Slowdive Kush</h4>
+                        <span class="font-mono text-[10px]">THC 28%</span>
+                    </div>
+                </div>
+                <div class="group">
+                    <div
+                        class="image-parallax-wrap aspect-[4/5] mb-8 grayscale group-hover:grayscale-0 transition-all duration-700">
+                        <img src="../assets/img/fuzz_pedal.png" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex justify-between items-baseline border-b border-haze/10 pb-4">
+                        <h4 class="text-2xl font-bold uppercase tracking-tighter">Fuzz Pedal Diesel</h4>
+                        <span class="font-mono text-[10px]">THC 22%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="merch" class="py-40 bg-[#0F110F] border-y border-white/5">
+            <div class="px-6 md:px-24 mb-24 flex flex-col md:flex-row justify-between items-start md:items-end gap-12">
+                <div>
+                    <span class="serif-italic text-xl block mb-4">Gear</span>
+                    <h3 class="text-5xl md:text-7xl font-black uppercase tracking-tighter">Supplies</h3>
+                </div>
+                <p class="serif-italic text-xl max-w-xs md:text-right opacity-60">Wear the wall of sound.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-px bg-white/5">
+                <div class="bg-[#0B0C0B] p-12 hover:bg-forest transition-colors duration-500 group">
+                    <div class="image-parallax-wrap aspect-square mb-8">
+                        <img src="../assets/img/merch_tee.png"
+                            class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="flex justify-between items-baseline border-b border-haze/10 pb-4">
+                        <h4 class="text-xl font-bold uppercase tracking-tighter">Classic Tee</h4>
+                        <span class="font-mono text-[10px] opacity-60">$32</span>
+                    </div>
+                </div>
+                <div class="bg-[#0B0C0B] p-12 hover:bg-forest transition-colors duration-500 group">
+                    <div class="image-parallax-wrap aspect-square mb-8">
+                        <img src="../assets/img/merch_hoodie.png"
+                            class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="flex justify-between items-baseline border-b border-haze/10 pb-4">
+                        <h4 class="text-xl font-bold uppercase tracking-tighter">Hoodie</h4>
+                        <span class="font-mono text-[10px] opacity-60">$68</span>
+                    </div>
+                </div>
+                <div class="bg-[#0B0C0B] p-12 hover:bg-forest transition-colors duration-500 group">
+                    <div class="image-parallax-wrap aspect-square mb-8">
+                        <img src="../assets/img/merch_hat.png"
+                            class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="flex justify-between items-baseline border-b border-haze/10 pb-4">
+                        <h4 class="text-xl font-bold uppercase tracking-tighter">Cap</h4>
+                        <span class="font-mono text-[10px] opacity-60">$28</span>
+                    </div>
+                </div>
+                <div class="bg-[#0B0C0B] p-12 hover:bg-forest transition-colors duration-500 group">
+                    <div class="image-parallax-wrap aspect-square mb-8">
+                        <img src="../assets/img/merch_tote.png"
+                            class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="flex justify-between items-baseline border-b border-haze/10 pb-4">
+                        <h4 class="text-xl font-bold uppercase tracking-tighter">Tote</h4>
+                        <span class="font-mono text-[10px] opacity-60">$24</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-60 px-6 flex flex-col items-center justify-center text-center">
+            <h2 class="massive-header font-black uppercase opacity-20">Join</h2>
+            <div class="max-w-xl w-full mt-20">
+                <p class="serif-italic text-3xl mb-12">Become a part of the Signal Chain.</p>
+                <form class="flex border-b border-haze py-4">
+                    <input type="email" placeholder="EMAIL ADDRESS"
+                        class="bg-transparent border-none outline-none w-full font-mono text-xs uppercase tracking-widest">
+                    <button
+                        class="font-bold uppercase text-[10px] tracking-[0.3em] hover:text-forest transition-colors">Submit</button>
+                </form>
+            </div>
+            <div class="mt-40 text-[10px] uppercase tracking-[0.5em] opacity-30">
+                Est. 2026 / Williamsburg, VA / Green Acres ®
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        const lenis = new Lenis();
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Parallax
+        gsap.to("#hero-bg", {
+            yPercent: 30,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#hero",
+                scrub: true
+            }
+        });
+
+        gsap.to('#hero-text-1', { x: -300, scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+        gsap.to('#hero-text-2', { x: 300, scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+        // Scroll Reveals
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>
